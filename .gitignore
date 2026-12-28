@@ -1,0 +1,21 @@
+# Dane dostępowe
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# React / Node
+node_modules/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+
+# System
+.DS_Store
+Thumbs.db
