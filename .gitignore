@@ -7,6 +7,11 @@ __pycache__/
 .venv/
 venv/
 
+# Dane
+data/raw/*.csv
+data/processed/*.csv
+*.Zone.Identifier
+
 # React / Node
 node_modules/
 dist/
