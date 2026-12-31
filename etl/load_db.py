@@ -7,7 +7,7 @@ DATA_DIR = "data/processed"
 def load_env_file(path: str = ".env"):
     if not os.path.exists(path):
         return
-    
+
     with open(path, "r", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
@@ -63,13 +63,29 @@ def main():
                 cur.execute(f"SELECT COUNT(*) FROM {table};")
                 print(f"    OK: {cur.fetchone()[0]:,} wierszy")
 
+            print("Aktualizowanie statystyk PostgreSQL (ANALYZE)...")
+            cur.execute("ANALYZE;")
+
+            cur.execute(
+                """
+                SELECT d.year, COUNT(*)
+                FROM fact_chart_ranking f
+                JOIN dim_date d ON d.date_id = f.date_id
+                GROUP BY d.year
+                ORDER BY d.year;
+                """
+            )
+            print("\nWiersze w fact_chart_ranking wg roku:")
+            for yr, cnt in cur.fetchall():
+                print(f"    {yr}: {cnt:,}")
+
         conn.commit()
         print("Wszystkie tabele załadowane poprawnie!")
 
     except Exception:
         conn.rollback()
         raise
-    
+
     finally:
         conn.close()
 

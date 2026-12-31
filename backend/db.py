@@ -1,6 +1,8 @@
 import os
+from contextlib import contextmanager
 import psycopg2
 from psycopg2.extras import RealDictCursor
+
 
 def load_env_file():
     base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -14,10 +16,12 @@ def load_env_file():
                 continue
             key, value = line.split("=", 1)
             os.environ.setdefault(key.strip(), value.strip())
-            
+
+
 load_env_file()
 
-def get_conn():
+
+def _connect():
     return psycopg2.connect(
         host=os.environ.get("PGHOST", "localhost"),
         port=int(os.environ.get("PGPORT", "5433")),
@@ -26,11 +30,25 @@ def get_conn():
         password=os.environ.get("POSTGRES_PASSWORD", "postgres"),
     )
 
+
+@contextmanager
+def get_conn():
+    conn = _connect()
+    try:
+        yield conn
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 def query_all(sql: str, params: tuple = ()):
     with get_conn() as conn:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute(sql, params)
             return cur.fetchall()
+
 
 def query_one(sql: str, params: tuple = ()):
     with get_conn() as conn:
